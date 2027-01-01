@@ -6,7 +6,7 @@ use App\Models\Registration;
 use Illuminate\Support\Carbon;
 
 /**
- * Aturan jadwal & anti-spam pendaftaran online.
+ * Aturan anti-spam pendaftaran online (jadwal & kuota ada di ClinicSchedule).
  * Dipisah dari controller agar mudah diuji dan dijelaskan di skripsi.
  */
 class OnlineRegistrationGuard
@@ -35,55 +35,13 @@ class OnlineRegistrationGuard
         return (bool) preg_match('/^08[1-9]\d{7,10}$/', $normalized);
     }
 
-    public function isOpenDay(Carbon $date): bool
-    {
-        return ! in_array($date->dayOfWeek, $this->cfg['closed_days'], true);
-    }
-
-    /** Semua slot jam pada satu tanggal beserta sisa kuota */
-    public function slots(Carbon $date): array
-    {
-        if (! $this->isOpenDay($date)) {
-            return [];
-        }
-        $booked = Registration::whereDate('visit_date', $date->toDateString())
-            ->selectRaw("DATE_FORMAT(visit_time, '%H:%i') as t, COUNT(*) as n")
-            ->groupBy('t')->pluck('n', 't');
-
-        $slots = [];
-        $t = $date->copy()->setTimeFromTimeString($this->cfg['open']);
-        $end = $date->copy()->setTimeFromTimeString($this->cfg['close'])->subMinutes($this->cfg['slot_minutes']);
-        $earliest = now()->addMinutes($this->cfg['min_lead_minutes']);
-
-        while ($t <= $end) {
-            $key = $t->format('H:i');
-            $left = max(0, $this->cfg['slot_capacity'] - (int) ($booked[$key] ?? 0));
-            $past = ! $t->gt($earliest);
-            $slots[] = ['time' => $key, 'left' => $left, 'past' => $past, 'available' => $left > 0 && ! $past];
-            $t->addMinutes($this->cfg['slot_minutes']);
-        }
-
-        return $slots;
-    }
-
-    public function isSlotAvailable(Carbon $date, string $time): bool
-    {
-        foreach ($this->slots($date) as $s) {
-            if ($s['time'] === $time) {
-                return $s['available'];
-            }
-        }
-
-        return false;
-    }
-
     /** Pesan penolakan bila terindikasi spam/duplikat, null bila aman */
     public function spamReason(string $phoneNormalized, Carbon $date, ?string $ip): ?string
     {
         // 1) satu nomor hanya boleh satu antrean di tanggal yang sama
         $sameDay = Registration::where('phone_normalized', $phoneNormalized)
             ->whereDate('visit_date', $date->toDateString())
-            ->where('status', 'menunggu')->exists();
+            ->whereIn('status', Registration::ACTIVE)->exists();
         if ($sameDay) {
             return 'Nomor ini sudah memiliki antrean pada tanggal tersebut. Hubungi klinik bila ingin mengubah jadwal.';
         }
@@ -91,7 +49,7 @@ class OnlineRegistrationGuard
         // 2) batas antrean aktif (belum diperiksa) per nomor
         $pending = Registration::where('phone_normalized', $phoneNormalized)
             ->whereDate('visit_date', '>=', now()->toDateString())
-            ->where('status', 'menunggu')->count();
+            ->whereIn('status', Registration::ACTIVE)->count();
         if ($pending >= $this->cfg['max_pending_per_phone']) {
             return 'Nomor ini sudah memiliki ' . $pending . ' antrean aktif. Selesaikan kunjungan sebelumnya terlebih dahulu.';
         }

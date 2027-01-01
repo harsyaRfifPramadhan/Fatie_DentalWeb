@@ -32,6 +32,7 @@
             <a href="#alur">Alur Pelayanan</a>
             <a href="#kontak">Kontak</a>
             <a href="{{ route('register.create') }}">Daftar Online</a>
+            <a href="{{ route('queue.check') }}">Cek Antrean</a>
         </nav>
         <div class="nav-actions">
             <a href="{{ route('login') }}" class="btn btn-outline">Login Staf</a>
@@ -222,7 +223,7 @@
             </div>
             <div>
                 <h4>Jam Operasional</h4>
-                <ul><li>{{ config('clinic.hours') }}</li></ul>
+                <ul><li>{{ app(\App\Services\ClinicSchedule::class)->hoursLabel() }}</li></ul>
             </div>
         </div>
         <div class="foot-bottom">

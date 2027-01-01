@@ -8,18 +8,7 @@
         @error('name') <div class="error">{{ $message }}</div> @enderror
     </div>
 
-    <div class="field-row">
-        <div class="field">
-            <label for="visit_date">Tanggal Kedatangan</label>
-            <input id="visit_date" name="visit_date" type="date" value="{{ old('visit_date', now()->toDateString()) }}" min="{{ now()->toDateString() }}" required>
-            @error('visit_date') <div class="error">{{ $message }}</div> @enderror
-        </div>
-        <div class="field">
-            <label for="visit_time">Jam Perawatan</label>
-            <input id="visit_time" name="visit_time" type="time" value="{{ old('visit_time') }}" required>
-            @error('visit_time') <div class="error">{{ $message }}</div> @enderror
-        </div>
-    </div>
+    @include('admin.partials.slot-picker', ['reg' => null])
 
     <div class="field">
         <label for="phone">Nomor Telepon</label>

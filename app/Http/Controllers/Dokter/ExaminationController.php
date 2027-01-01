@@ -42,6 +42,9 @@ class ExaminationController extends Controller
 
     public function store(Request $request, Registration $registration): RedirectResponse
     {
+        if (! in_array($registration->status, [Registration::PRESENT, Registration::IN_ROOM, Registration::DONE], true)) {
+            return back()->withInput()->with('error', 'Pasien belum ditandai hadir oleh admin.');
+        }
         $data = $request->validate([
             'final_action' => ['required', Rule::in(config('clinic.diagnoses'))],
             'doctor_notes' => ['nullable', 'string', 'max:2000'],

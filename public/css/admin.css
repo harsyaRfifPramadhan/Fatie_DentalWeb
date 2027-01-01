@@ -93,3 +93,14 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 .badge-online { background: #e8eefc; color: #2f55a4; }
 .alert-warn { background: var(--amber-soft); color: #7a5304; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .count { background: var(--red); color: #fff; border-radius: 99px; padding: 1px 7px; font-size: 11px; margin-left: 4px; }
+
+/* Jadwal dokter & antrean */
+.badge-off { background: #eef1f1; color: var(--ink-soft); }
+.panel-gap { margin-bottom: 20px; overflow-x: auto; }
+.sched input[type=time], .sched input[type=number] { padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; font: 500 13px 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--ink); background: #fff; }
+.sched input[type=number] { width: 64px; }
+.sched .pair { white-space: nowrap; }
+.switch { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; cursor: pointer; }
+.switch input { width: 16px; height: 16px; accent-color: var(--teal); }
+.actions { flex-wrap: wrap; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }

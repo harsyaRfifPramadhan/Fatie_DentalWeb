@@ -32,7 +32,7 @@
     <div>
         <h1>{{ strtoupper(config('clinic.name')) }}</h1>
         <p>{{ config('clinic.address') }} · Telp/WA {{ config('clinic.phone') }}</p>
-        <p>{{ config('clinic.hours') }}</p>
+        <p>{{ app(\App\Services\ClinicSchedule::class)->hoursLabel() }}</p>
     </div>
 </div>
 @yield('content')

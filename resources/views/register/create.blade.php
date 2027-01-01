@@ -37,10 +37,19 @@
         </div>
 
         <h2>2. Jadwal Kunjungan</h2>
+        @if ($doctors->count() > 1)
+            <div class="field">
+                <label for="doctor_id">Dokter</label>
+                <select id="doctor_id" name="doctor_id">
+                    @foreach ($doctors as $d)<option value="{{ $d->id }}" @selected($doctor?->id === $d->id)>{{ $d->name }}</option>@endforeach
+                </select>
+                @error('doctor_id') <div class="error">{{ $message }}</div> @enderror
+            </div>
+        @endif
         <div class="field">
             <label for="visit_date">Tanggal Kedatangan</label>
             <input id="visit_date" name="visit_date" type="date" value="{{ old('visit_date', $date->toDateString()) }}" min="{{ $minDate }}" max="{{ $maxDate }}" required>
-            <div class="note">{{ config('clinic.hours') }} · maksimal {{ $cfg['max_days_ahead'] }} hari ke depan.</div>
+            <div class="note">{{ $hours }} · maksimal {{ $cfg['max_days_ahead'] }} hari ke depan.</div>
             @error('visit_date') <div class="error">{{ $message }}</div> @enderror
         </div>
         <div class="field">
@@ -89,19 +98,20 @@
             <ol class="rg-steps">
                 <li><b>Isi formulir</b> dan pilih jam yang masih tersedia.</li>
                 <li><b>Simpan kode booking</b> yang muncul setelah mendaftar.</li>
-                <li><b>Admin mengonfirmasi</b> jadwal Anda via WhatsApp.</li>
-                <li><b>Datang 10 menit lebih awal</b> dan sebutkan kode booking.</li>
+                <li><b>Admin mengonfirmasi</b> dan mengirim nomor antrean via WhatsApp.</li>
+                <li><b>Datang 10 menit lebih awal</b> dan lapor ke admin.</li>
             </ol>
+            <p class="note">Sudah mendaftar? <a href="{{ route('queue.check') }}"><b>Cek status antrean</b></a></p>
         </div>
         <div class="rg-card soft">
             <h3>Ketentuan</h3>
             <ul class="rg-list">
                 <li>Satu nomor HP satu antrean per hari.</li>
-                <li>Setiap jam hanya menerima {{ $cfg['slot_capacity'] }} pasien.</li>
+                <li>Setiap jam hanya menerima {{ $capacity }} pasien.</li>
                 <li>Pendaftaran tanpa konfirmasi dapat dibatalkan admin.</li>
                 <li>Keadaan darurat? Langsung hubungi klinik.</li>
             </ul>
-            <p class="note">Jam operasional: {{ config('clinic.hours') }}</p>
+            <p class="note">Jam operasional: {{ $hours }}</p>
         </div>
     </aside>
 </div>
@@ -110,14 +120,14 @@
 @push('scripts')
 <script>
 (() => {
-    const dateEl = document.getElementById('visit_date'), box = document.getElementById('slots');
+    const dateEl = document.getElementById('visit_date'), box = document.getElementById('slots'), docEl = document.getElementById('doctor_id');
     const cc = document.getElementById('cc'), ta = document.getElementById('complaint');
     const upd = () => cc.textContent = ta.value.length; ta.addEventListener('input', upd); upd();
 
     async function loadSlots() {
         box.innerHTML = '<p class="note">Memuat jam tersedia…</p>';
         try {
-            const r = await fetch(box.dataset.url + '?date=' + encodeURIComponent(dateEl.value), { headers: { 'Accept': 'application/json' } });
+            const r = await fetch(box.dataset.url + '?date=' + encodeURIComponent(dateEl.value) + (docEl ? '&doctor_id=' + docEl.value : ''), { headers: { 'Accept': 'application/json' } });
             const j = await r.json();
             if (!j.open || !j.slots.length) { box.innerHTML = '<p class="note">Klinik tutup / tanggal di luar jangkauan. Silakan pilih tanggal lain.</p>'; return; }
             box.innerHTML = j.slots.map(s => `<label class="slot ${s.available ? '' : 'off'}">
@@ -125,7 +135,7 @@
                 <span>${s.time}<small>${s.available ? 'sisa ' + s.left : (s.past ? 'lewat' : 'penuh')}</small></span></label>`).join('');
         } catch (e) { box.innerHTML = '<p class="note">Gagal memuat jam. Periksa koneksi lalu pilih tanggal lagi.</p>'; }
     }
-    dateEl.addEventListener('change', () => { box.dataset.old = ''; loadSlots(); });
+    [dateEl, docEl].forEach(el => el?.addEventListener('change', () => { box.dataset.old = ''; loadSlots(); }));
 
     // cegah klik ganda (double submit)
     document.getElementById('regForm').addEventListener('submit', () => {

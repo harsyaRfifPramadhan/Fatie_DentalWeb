@@ -17,7 +17,7 @@
                             <span class="muted">—</span>
                         @endif
                     </td>
-                    @isset($showStatus)<td>@include('partials.status', ['status' => $v->status])</td>@endisset
+                    @isset($showStatus)<td>@include('partials.status', ['reg' => $v])</td>@endisset
                 </tr>
             @endforeach
         </tbody>

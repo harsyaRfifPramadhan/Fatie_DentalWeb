@@ -16,7 +16,7 @@ class DashboardController extends Controller
 
         $queue = Registration::with('patient')
             ->whereDate('visit_date', $today)
-            ->orderBy('visit_time')
+            ->orderBy('visit_time')->orderBy('queue_number')
             ->get();
 
         return view('admin.dashboard', [

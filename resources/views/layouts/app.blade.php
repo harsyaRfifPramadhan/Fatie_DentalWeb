@@ -10,6 +10,7 @@
         : [
             ['Dashboard', 'admin.dashboard', 'admin.dashboard'],
             ['Pendaftaran Pasien', 'admin.registrations.index', 'admin.registrations.*'],
+            ['Jadwal Dokter', 'admin.schedule.index', 'admin.schedule.*'],
             ['Data Pasien', 'admin.patients.index', 'admin.patients.*|records.patients|records.history'],
             ['Rekam Medis', 'records.index', 'records.index'],
             ['Data Training', 'admin.training.index', 'admin.training.*'],
@@ -66,7 +67,9 @@
 
         <main class="content">
             @if (session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
+                <div class="alert alert-success">{{ session('success') }}
+                    @if (session('wa_url'))<a href="{{ session('wa_url') }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="margin-left:8px">Kirim via WhatsApp</a>@endif
+                </div>
             @endif
             @if (session('error'))
                 <div class="alert alert-error">{{ session('error') }}</div>

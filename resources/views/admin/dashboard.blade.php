@@ -4,7 +4,7 @@
 @section('content')
 @if ($pendingOnline)
     <div class="alert alert-warn">
-        Ada <b>{{ $pendingOnline }}</b> pendaftaran online menunggu konfirmasi. Hubungi pasien via WhatsApp lalu klik <b>Konfirmasi</b> agar masuk antrean dokter.
+        Ada <b>{{ $pendingOnline }}</b> pendaftaran online menunggu konfirmasi. Hubungi pasien via WhatsApp lalu klik <b>ACC</b> agar nomor antrean terbit.
         <a href="{{ route('admin.registrations.index', ['pending' => 1]) }}" class="btn btn-primary btn-sm" style="margin-left:8px">Lihat</a>
     </div>
 @endif

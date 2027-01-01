@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PatientController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\Admin\TrainingDataController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dokter\ExaminationController;
@@ -22,6 +23,8 @@ Route::post('/daftar', [OnlineRegistrationController::class, 'store'])->middlewa
 Route::get('/daftar/slot', [OnlineRegistrationController::class, 'slots'])->middleware('throttle:60,1')->name('register.slots');
 Route::get('/daftar/berhasil', [OnlineRegistrationController::class, 'success'])->name('register.success');
 
+Route::get('/cek-antrean', [OnlineRegistrationController::class, 'check'])->middleware('throttle:20,1')->name('queue.check');
+
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.attempt');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
@@ -37,7 +40,16 @@ Route::middleware(['auth', RoleMiddleware::class . ':admin'])
         Route::get('/pendaftaran/baru', [RegistrationController::class, 'create'])->name('registrations.create');
         Route::post('/pendaftaran', [RegistrationController::class, 'store'])->name('registrations.store');
         Route::post('/pendaftaran/{registration}/konfirmasi', [RegistrationController::class, 'confirm'])->name('registrations.confirm');
+        Route::post('/pendaftaran/{registration}/status', [RegistrationController::class, 'status'])->name('registrations.status');
+        Route::get('/pendaftaran/{registration}/jadwal', [RegistrationController::class, 'editSchedule'])->name('registrations.reschedule');
+        Route::put('/pendaftaran/{registration}/jadwal', [RegistrationController::class, 'updateSchedule'])->name('registrations.reschedule.update');
         Route::delete('/pendaftaran/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
+
+        Route::get('/jadwal', [ScheduleController::class, 'index'])->name('schedule.index');
+        Route::put('/jadwal', [ScheduleController::class, 'updateWeekly'])->name('schedule.weekly');
+        Route::get('/jadwal/slot', [ScheduleController::class, 'slots'])->name('schedule.slots');
+        Route::post('/jadwal/tanggal', [ScheduleController::class, 'storeOverride'])->name('schedule.overrides.store');
+        Route::delete('/jadwal/tanggal/{override}', [ScheduleController::class, 'destroyOverride'])->name('schedule.overrides.destroy');
 
         Route::get('/pasien', [PatientController::class, 'index'])->name('patients.index');
         Route::get('/pasien/{patient}/edit', [PatientController::class, 'edit'])->name('patients.edit');
@@ -59,6 +71,7 @@ Route::middleware(['auth', RoleMiddleware::class . ':dokter'])
     ->name('dokter.')
     ->group(function () {
         Route::get('/', [QueueController::class, 'index'])->name('index');
+        Route::post('/panggil/{registration}', [QueueController::class, 'call'])->name('call');
         Route::get('/periksa/{registration}', [ExaminationController::class, 'show'])->name('examine');
         Route::post('/periksa/{registration}', [ExaminationController::class, 'store'])->name('examine.store');
     });

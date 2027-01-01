@@ -10,7 +10,7 @@
         <select name="status">
             <option value="">Semua status</option>
             <option value="selesai" @selected($status === 'selesai')>Selesai</option>
-            <option value="menunggu" @selected($status === 'menunggu')>Menunggu</option>
+            <option value="menunggu" @selected($status === 'menunggu')>Belum selesai</option>
         </select>
         <button class="btn btn-outline btn-sm" type="submit">Tampilkan</button>
     </form>
@@ -48,7 +48,7 @@
                                     @unless ($r->medicalRecord->is_match)<div class="muted" style="color:var(--red)">berbeda dari prediksi</div>@endunless
                                 @else <span class="muted">—</span> @endif
                             </td>
-                            <td>@include('partials.status', ['status' => $r->status])</td>
+                            <td>@include('partials.status', ['reg' => $r])</td>
                         </tr>
                     @endforeach
                 </tbody>

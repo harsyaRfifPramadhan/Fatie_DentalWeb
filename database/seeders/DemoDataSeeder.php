@@ -47,8 +47,9 @@ class DemoDataSeeder extends Seeder
                 $patient->forceFill(['created_at' => $today->copy()->subDays(max($daysAgo, 1))])->save();
             }
             $res = $nb->classify($complaint);
-            $reg = Registration::create([
+            $reg = new Registration([
                 'patient_id' => $patient->id,
+                'doctor_id' => $doctor?->id,
                 'admin_id' => $admin?->id,
                 'source' => 'admin',
                 'phone_normalized' => OnlineRegistrationGuard::normalizePhone($phone),
@@ -62,6 +63,8 @@ class DemoDataSeeder extends Seeder
                 'confidence' => $res['confidence'],
                 'status' => $final ? 'selesai' : 'menunggu',
             ]);
+            $reg->queue_number = $reg->nextQueueNumber();
+            $reg->save();
             if ($final) {
                 MedicalRecord::create([
                     'registration_id' => $reg->id, 'doctor_id' => $doctor?->id,

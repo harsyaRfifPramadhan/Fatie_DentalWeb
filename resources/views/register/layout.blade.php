@@ -22,6 +22,7 @@
         </a>
         <div class="rg-nav-actions">
             <a href="{{ route('landing') }}" class="btn btn-outline">← Beranda</a>
+            <a href="{{ route('queue.check') }}" class="btn btn-outline">Cek Antrean</a>
             <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-primary">Tanya via WhatsApp</a>
         </div>
     </div>

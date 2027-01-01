@@ -6,7 +6,7 @@
 <p class="sub">Periode {{ \Illuminate\Support\Carbon::parse($from)->translatedFormat('d F Y') }} s.d. {{ \Illuminate\Support\Carbon::parse($to)->translatedFormat('d F Y') }}@if ($status) · Status: {{ ucfirst($status) }}@endif</p>
 
 <table class="info">
-    <tr><td style="width:170px">Total kunjungan</td><td>: {{ $total }} ({{ $patientCount }} pasien)</td><td style="width:200px">Selesai / menunggu</td><td>: {{ $doneCount }} / {{ $waitingCount }}</td></tr>
+    <tr><td style="width:170px">Total kunjungan</td><td>: {{ $total }} ({{ $patientCount }} pasien)</td><td style="width:200px">Selesai / belum</td><td>: {{ $doneCount }} / {{ $waitingCount }}</td></tr>
     <tr><td>Kesesuaian Naive Bayes</td><td>: {{ $accuracy === null ? '—' : number_format($accuracy, 2, ',', '.') . '%' }} ({{ $match }}/{{ $doneCount }})</td><td></td><td></td></tr>
 </table>
 
@@ -22,7 +22,7 @@
                 <td>{{ $r->predicted_diagnosis ?? '—' }}@if ($r->confidence !== null) ({{ number_format($r->confidence, 1, ',', '.') }}%)@endif</td>
                 <td>{{ $r->medicalRecord->final_action ?? '—' }}</td>
                 <td>{{ $r->medicalRecord->doctor_notes ?? '' }}</td>
-                <td>{{ $r->isDone() ? 'Selesai' : 'Menunggu' }}</td>
+                <td>{{ $r->status_label }}</td>
             </tr>
         @empty
             <tr><td colspan="8" style="text-align:center">Tidak ada data.</td></tr>

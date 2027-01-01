@@ -47,7 +47,9 @@
                     <textarea id="doctor_notes" name="doctor_notes" placeholder="Tulis hasil pemeriksaan...">{{ old('doctor_notes', $reg->medicalRecord->doctor_notes ?? '') }}</textarea>
                     @error('doctor_notes') <div class="error">{{ $message }}</div> @enderror
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">{{ $reg->isDone() ? 'Perbarui Rekam Medis' : 'Simpan Rekam Medis & Selesai Periksa' }}</button>
+                @php($canSave = in_array($reg->status, ['hadir', 'diperiksa', 'selesai'], true))
+                @unless ($canSave)<p class="hint" style="margin-bottom:10px">Rekam medis bisa disimpan setelah admin menandai pasien hadir.</p>@endunless
+                <button type="submit" class="btn btn-primary btn-block" @disabled(! $canSave)>{{ $reg->isDone() ? 'Perbarui Rekam Medis' : 'Simpan Rekam Medis & Selesai Periksa' }}</button>
                 @if ($reg->isDone())
                     <p class="hint">Sudah diperiksa oleh {{ $reg->medicalRecord?->doctor?->name ?? '—' }} pada {{ $reg->medicalRecord?->updated_at?->translatedFormat('d M Y H:i') }}.</p>
                 @endif

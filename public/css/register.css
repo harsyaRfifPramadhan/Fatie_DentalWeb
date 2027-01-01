@@ -49,3 +49,9 @@ body { background: linear-gradient(180deg, #e9f6f4 0%, #f4f8f8 340px); min-heigh
 .rg-foot { border-top: 1px solid var(--line); background: #fff; padding: 18px 0; font-size: 12px; color: var(--ink-soft); text-align: center; }
 @media (max-width: 860px) { .rg-grid { grid-template-columns: 1fr; } .rg-side { position: static; } .rg-nav-actions .btn-outline { display: none; } }
 @media print { .rg-nav, .rg-foot, .rg-actions, .alert { display: none !important; } body { background: #fff; } .rg-card { box-shadow: none; border: 0; } }
+
+/* Cek antrean */
+.badge-online { background: #e8eefc; color: #2f55a4; }
+.badge-off { background: #eef1f1; color: var(--ink-soft); }
+.rg-check { display: flex; gap: 10px; justify-content: center; margin-bottom: 22px; }
+.rg-check input { flex: 1; min-width: 0; max-width: 280px; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 12px; font: 600 14px ui-monospace, Consolas, monospace; text-transform: uppercase; }
