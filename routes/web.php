@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DoctorController;
+use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\PatientController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\ReportController;
@@ -58,6 +59,9 @@ Route::middleware(['auth', RoleMiddleware::class . ':admin'])
         Route::get('/akun-dokter/{doctor}/edit', [DoctorController::class, 'edit'])->name('doctors.edit');
         Route::put('/akun-dokter/{doctor}', [DoctorController::class, 'update'])->name('doctors.update');
         Route::post('/akun-dokter/{doctor}/status', [DoctorController::class, 'toggle'])->name('doctors.toggle');
+
+        Route::get('/ganti-password', [PasswordController::class, 'edit'])->name('password.edit');
+        Route::put('/ganti-password', [PasswordController::class, 'update'])->middleware('throttle:10,1')->name('password.update');
 
         Route::get('/pasien', [PatientController::class, 'index'])->name('patients.index');
         Route::get('/pasien/{patient}/edit', [PatientController::class, 'edit'])->name('patients.edit');

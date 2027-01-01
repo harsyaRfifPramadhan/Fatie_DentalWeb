@@ -16,6 +16,7 @@
             ['Rekam Medis', 'records.index', 'records.index'],
             ['Data Training', 'admin.training.index', 'admin.training.*'],
             ['Laporan', 'admin.reports.index', 'admin.reports.*'],
+            ['Ganti Password', 'admin.password.edit', 'admin.password.*'],
         ];
 @endphp
 <!DOCTYPE html>
