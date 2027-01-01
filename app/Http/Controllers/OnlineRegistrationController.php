@@ -85,7 +85,7 @@ class OnlineRegistrationController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'min:3', 'max:100', "regex:/^[\pL\s.'-]+$/u"],
             'phone' => ['required', 'string', 'max:20'],
-            'doctor_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'dokter')],
+            'doctor_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'dokter')->where('is_active', true)],
             'visit_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:' . now()->addDays($cfg['max_days_ahead'])->toDateString()],
             'visit_time' => ['required', 'date_format:H:i'],
             'complaint' => ['required', 'string', 'min:10', 'max:500', 'not_regex:/(https?:\/\/|www\.|<[^>]+>)/i'],

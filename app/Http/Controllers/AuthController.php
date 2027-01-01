@@ -33,6 +33,7 @@ class AuthController extends Controller
             'username' => $data['username'],
             'password' => $data['password'],
             'role' => $data['role'], // peran yang dipilih harus cocok dengan akun
+            'is_active' => true,
         ]);
 
         if (! $ok) {

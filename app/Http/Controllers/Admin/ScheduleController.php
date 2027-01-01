@@ -115,7 +115,7 @@ class ScheduleController extends Controller
 
     private function doctorRule(): array
     {
-        return ['required', 'integer', Rule::exists('users', 'id')->where('role', 'dokter')];
+        return ['required', 'integer', Rule::exists('users', 'id')->where('role', 'dokter')->where('is_active', true)];
     }
 
     private function hourRules(string $prefix = ''): array

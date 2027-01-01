@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DoctorController;
 use App\Http\Controllers\Admin\PatientController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\ReportController;
@@ -50,6 +51,13 @@ Route::middleware(['auth', RoleMiddleware::class . ':admin'])
         Route::get('/jadwal/slot', [ScheduleController::class, 'slots'])->name('schedule.slots');
         Route::post('/jadwal/tanggal', [ScheduleController::class, 'storeOverride'])->name('schedule.overrides.store');
         Route::delete('/jadwal/tanggal/{override}', [ScheduleController::class, 'destroyOverride'])->name('schedule.overrides.destroy');
+
+        Route::get('/akun-dokter', [DoctorController::class, 'index'])->name('doctors.index');
+        Route::get('/akun-dokter/baru', [DoctorController::class, 'create'])->name('doctors.create');
+        Route::post('/akun-dokter', [DoctorController::class, 'store'])->name('doctors.store');
+        Route::get('/akun-dokter/{doctor}/edit', [DoctorController::class, 'edit'])->name('doctors.edit');
+        Route::put('/akun-dokter/{doctor}', [DoctorController::class, 'update'])->name('doctors.update');
+        Route::post('/akun-dokter/{doctor}/status', [DoctorController::class, 'toggle'])->name('doctors.toggle');
 
         Route::get('/pasien', [PatientController::class, 'index'])->name('patients.index');
         Route::get('/pasien/{patient}/edit', [PatientController::class, 'edit'])->name('patients.edit');

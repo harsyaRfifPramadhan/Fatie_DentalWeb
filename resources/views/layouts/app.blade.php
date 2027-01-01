@@ -11,6 +11,7 @@
             ['Dashboard', 'admin.dashboard', 'admin.dashboard'],
             ['Pendaftaran Pasien', 'admin.registrations.index', 'admin.registrations.*'],
             ['Jadwal Dokter', 'admin.schedule.index', 'admin.schedule.*'],
+            ['Akun Dokter', 'admin.doctors.index', 'admin.doctors.*'],
             ['Data Pasien', 'admin.patients.index', 'admin.patients.*|records.patients|records.history'],
             ['Rekam Medis', 'records.index', 'records.index'],
             ['Data Training', 'admin.training.index', 'admin.training.*'],

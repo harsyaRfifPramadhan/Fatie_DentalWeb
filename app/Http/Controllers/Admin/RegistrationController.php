@@ -168,7 +168,7 @@ class RegistrationController extends Controller
     private function scheduleRules(): array
     {
         return [
-            'doctor_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'dokter')],
+            'doctor_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'dokter')->where('is_active', true)],
             'visit_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'visit_time' => ['required', 'date_format:H:i'],
         ];

@@ -20,7 +20,7 @@ class ClinicSchedule
 
     public function doctors(): Collection
     {
-        return User::where('role', 'dokter')->orderBy('id')->get();
+        return User::where('role', 'dokter')->where('is_active', true)->orderBy('id')->get();
     }
 
     /** Jadwal 7 hari milik dokter, dikunci dengan nomor hari */
@@ -92,15 +92,15 @@ class ClinicSchedule
      */
     public function reserve(int $doctorId, Carbon $date, string $time, bool $forAdmin = false, ?int $ignoreId = null): void
     {
-        $this->lockDoctor($doctorId);
-        if (! $this->isSlotAvailable($doctorId, $date, $time, $forAdmin, $ignoreId)) {
+        $doctor = $this->lockDoctor($doctorId);
+        if (! $doctor?->is_active || ! $this->isSlotAvailable($doctorId, $date, $time, $forAdmin, $ignoreId)) {
             throw ValidationException::withMessages(['visit_time' => 'Jam tersebut sudah penuh atau tidak tersedia. Pilih jam lain.']);
         }
     }
 
-    public function lockDoctor(?int $doctorId): void
+    public function lockDoctor(?int $doctorId): ?User
     {
-        User::whereKey($doctorId)->lockForUpdate()->first();
+        return User::whereKey($doctorId)->lockForUpdate()->first();
     }
 
     /** Pasien mendatang yang tidak lagi cocok dengan jadwal (tutup, di luar jam, atau kuota dikurangi) */

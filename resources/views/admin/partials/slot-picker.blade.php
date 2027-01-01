@@ -3,6 +3,7 @@
     $doctors = app(\App\Services\ClinicSchedule::class)->doctors();
     $reg ??= null;
     $doctorId = old('doctor_id', $reg?->doctor_id ?? $doctors->first()?->id);
+    $doctorId = ($doctors->firstWhere('id', (int) $doctorId) ?? $doctors->first())?->id; // dokter nonaktif diganti
     $pickDate = old('visit_date', $reg && ! $reg->visit_date->isPast() ? $reg->visit_date->toDateString() : now()->toDateString());
 @endphp
 <div class="slot-picker" data-url="{{ route('admin.schedule.slots') }}" data-ignore="{{ $reg?->id }}" data-time="{{ old('visit_time', $reg?->time_label) }}">
